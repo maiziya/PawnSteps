@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import get_owner_id
 from app.database import get_session
 from app.schemas import CourseUpdate, DayPlanUpdate, HistoryResponse, MutationResponse, ProgressDecrement, ProgressRecordCreate, ProgressRecordDays, ProgressRecordList, ProgressRecordPatch, Reorder, RewardCreate, RewardPatch, TaskCreate, TaskPatch, UndoRequest
-from app.services import tracker, categories
+from app.services import tracker, categories, demo
 from app.schemas import CategoryAssign, CategoryCreate, CategoryPatch
 
 
@@ -60,6 +60,12 @@ async def assign_category(task_id: UUID, body: CategoryAssign, session: Session,
 async def state(session: Session, owner_id: OwnerId):
     async with tracker.owner_transaction(session, owner_id):
         return await tracker.snapshot(session, owner_id)
+
+
+@router.post('/guest/demo', response_model=MutationResponse)
+async def seed_guest_demo(session: Session, owner_id: OwnerId):
+    """Fill a brand-new guest workspace with editable example tasks."""
+    return await demo.seed_guest_demo(session, owner_id)
 
 
 @router.put('/day-plan', response_model=MutationResponse)

@@ -14,7 +14,7 @@ export default defineConfig({
     baseURL,
     storageState: {
       cookies: [],
-      origins: [{ origin: new URL(baseURL).origin, localStorage: [{ name: 'pawnsteps-muted', value: 'true' }] }],
+      origins: [{ origin: new URL(baseURL).origin, localStorage: [{ name: 'pawnsteps-muted', value: 'true' }, { name: 'pawnsteps-demo-seeded', value: 'true' }] }],
     },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',

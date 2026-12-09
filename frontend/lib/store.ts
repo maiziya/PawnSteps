@@ -151,6 +151,16 @@ export const useAppStore = create<AppState>((set, get) => {
       document.documentElement.classList.toggle("dark", dark);
       set({ dark, muted: localStorage.getItem("pawnsteps-muted") === "true" });
       await get().refresh();
+      // Brand-new guests start with editable examples instead of a blank workspace.
+      const demoKey = "pawnsteps-demo-seeded";
+      if (localStorage.getItem("pawnsteps-token") || localStorage.getItem(demoKey) || get().error || get().tasks.length > 0) return;
+      localStorage.setItem(demoKey, "true");
+      try {
+        apply(await api<MutationResponse>("/guest/demo", { method: "POST" }));
+        toast("已添加 6 个演示任务，可随时修改或删除", { duration: 6000 });
+      } catch {
+        localStorage.removeItem(demoKey);
+      }
     },
     refresh: () => serial(async () => {
       try { apply(await api<MutationResponse>(localStorage.getItem("pawnsteps-token") ? "/profile" : "/state")); }
