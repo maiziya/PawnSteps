@@ -5,14 +5,33 @@ edited or deleted like anything the guest created, and they migrate with the res
 of the guest workspace when the visitor creates an account.
 """
 from datetime import date, datetime, time, timedelta, timezone
+from pathlib import Path
+import shutil
 from uuid import uuid4
 
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.models import ProgressRecord, Reward, Task, TaskSchedule
 from app.services import tracker
+
+DEMO_ASSET_DIR = Path(__file__).resolve().parents[1] / "demo_assets"
+DEMO_ASSETS = ("reward-movie.jpg", "reward-book.jpg")
+DEMO_MOVIE_IMAGE = "/uploads/demo/reward-movie.jpg"
+DEMO_BOOK_IMAGE = "/uploads/demo/reward-book.jpg"
+
+
+def prepare_assets() -> None:
+    """Copy bundled demo artwork into the upload directory served by the app."""
+    target = settings.upload_dir / "demo"
+    target.mkdir(parents=True, exist_ok=True)
+    for name in DEMO_ASSETS:
+        source = DEMO_ASSET_DIR / name
+        if source.is_file():
+            shutil.copyfile(source, target / name)
+
 
 
 def _stamp(day: date, hour: int = 12) -> datetime:
@@ -35,8 +54,8 @@ async def seed_guest_demo(session: AsyncSession, owner_id: str) -> dict:
         day = tracker.today()
         created = _stamp(day - timedelta(days=10), 1)
         monday = day - timedelta(days=day.weekday())
-        movie = Reward(id=uuid4(), name="周末看一场电影", owner_id=owner_id, position=0)
-        book = Reward(id=uuid4(), name="入手一本新书", owner_id=owner_id, position=1)
+        movie = Reward(id=uuid4(), name="周末看一场电影", image_url=DEMO_MOVIE_IMAGE, owner_id=owner_id, position=0)
+        book = Reward(id=uuid4(), name="入手一本新书", image_url=DEMO_BOOK_IMAGE, owner_id=owner_id, position=1)
         session.add_all([movie, book])
 
         words = Task(

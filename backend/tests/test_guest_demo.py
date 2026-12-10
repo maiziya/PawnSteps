@@ -16,6 +16,9 @@ async def test_guest_demo_fills_an_empty_workspace_once(client, guest_headers):
     assert payload['stats']['streak'] == 0
     assert payload['unlocked_reward'] is None
     assert len(payload['rewards']) == 8
+    reward_images = {reward['name']: reward['image_url'] for reward in payload['rewards']}
+    assert reward_images['周末看一场电影'] == '/uploads/demo/reward-movie.jpg'
+    assert reward_images['入手一本新书'] == '/uploads/demo/reward-book.jpg'
 
     by_name = {task['name']: task for task in payload['tasks']}
     assert by_name['背 20 个单词']['progress'] == 6

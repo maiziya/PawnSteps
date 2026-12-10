@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.database import engine, get_session
 from app.routers import admin, auth, focus, profile, review, templates, tracker
+from app.services import demo
 from app.services.accounts import health
 
 logger = logging.getLogger(__name__)
@@ -35,6 +36,11 @@ def validate_production_configuration() -> None:
 @asynccontextmanager
 async def lifespan(application: FastAPI):
     validate_production_configuration()
+    if settings.storage_backend == "local":
+        try:
+            demo.prepare_assets()
+        except OSError:
+            logger.warning("Could not prepare bundled demo artwork", exc_info=True)
     yield
     await engine.dispose()
 
