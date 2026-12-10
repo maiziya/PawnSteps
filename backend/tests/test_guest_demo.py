@@ -22,6 +22,8 @@ async def test_guest_demo_fills_an_empty_workspace_once(client, guest_headers):
     milestone_images = {reward['streak_target']: reward['image_url'] for reward in payload['rewards'] if reward['streak_target']}
     assert milestone_images[3] == '/uploads/demo/milestone-3.jpg'
     assert milestone_images[100] == '/uploads/demo/milestone-100.jpg'
+    assert [reward['name'] for reward in payload['rewards']][:4] == [
+        '周末看一场电影', '入手一本新书', '3 天连续打卡', '7 天连续打卡']
 
     by_name = {task['name']: task for task in payload['tasks']}
     assert by_name['背 20 个单词']['progress'] == 6

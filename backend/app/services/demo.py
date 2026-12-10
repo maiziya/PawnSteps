@@ -57,6 +57,14 @@ async def seed_guest_demo(session: AsyncSession, owner_id: str) -> dict:
         movie = Reward(id=uuid4(), name="周末看一场电影", image_url=DEMO_MOVIE_IMAGE, owner_id=owner_id, position=0)
         book = Reward(id=uuid4(), name="入手一本新书", image_url=DEMO_BOOK_IMAGE, owner_id=owner_id, position=1)
         session.add_all([movie, book])
+        # The empty-workspace snapshot has usually created the milestone rewards first;
+        # keep the two demo wishes at the front instead of interleaving on equal positions.
+        milestones = (await session.scalars(select(Reward).where(
+            Reward.owner_id == owner_id, Reward.streak_target.is_not(None)))).all()
+        for index, step in enumerate(tracker.MILESTONES):
+            row = next((reward for reward in milestones if reward.streak_target == step), None)
+            if row is not None:
+                row.position = index + 2
 
         words = Task(
             name="背 20 个单词", description="演示任务：每天 20 个，坚持 21 天。",
