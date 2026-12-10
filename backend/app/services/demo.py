@@ -18,7 +18,7 @@ from app.models import ProgressRecord, Reward, Task, TaskSchedule
 from app.services import tracker
 
 DEMO_ASSET_DIR = Path(__file__).resolve().parents[1] / "demo_assets"
-DEMO_ASSETS = ("reward-movie.jpg", "reward-book.jpg")
+DEMO_ASSETS = ("reward-movie.jpg", "reward-book.jpg", *(f"milestone-{step}.jpg" for step in (3, 7, 14, 30, 60, 100)))
 DEMO_MOVIE_IMAGE = "/uploads/demo/reward-movie.jpg"
 DEMO_BOOK_IMAGE = "/uploads/demo/reward-book.jpg"
 

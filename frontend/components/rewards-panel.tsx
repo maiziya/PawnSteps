@@ -35,7 +35,7 @@ function RewardCard({ reward, streak, busy, onEdit, onDelete, onToggle }: {
 
   return <article ref={setNodeRef} style={style} className={`reward-card ${reward.is_unlocked ? "reward-earned" : ""} ${isDragging ? "reward-dragging" : ""}`}>
     <div className={`reward-art ${isMilestone ? "reward-milestone-art" : "reward-custom-art"}`}>
-      {reward.image_url && !isMilestone
+      {reward.image_url
         ? <img src={reward.image_url} alt={reward.name} className="reward-image" loading="lazy" />
         : <div className="reward-emblem"><Icon size={isMilestone ? 37 : 42} strokeWidth={1.35} />{isMilestone && <span>{reward.streak_target}</span>}</div>}
       <span className={`reward-status ${reward.is_unlocked ? "is-earned" : ""}`}>

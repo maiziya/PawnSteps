@@ -23,6 +23,7 @@ from app.services import day_plan, schedules
 
 
 MILESTONES = (3, 7, 14, 30, 60, 100)
+MILESTONE_IMAGES = {step: f"/uploads/demo/milestone-{step}.jpg" for step in MILESTONES}
 _locks: weakref.WeakValueDictionary[str, asyncio.Lock] = weakref.WeakValueDictionary()
 
 
@@ -306,12 +307,17 @@ async def snapshot(session: AsyncSession, owner_id: str) -> dict:
         task.record_start_date = record_start(task)
         task.record_end_date = record_end(task)
     rewards = list((await session.scalars(select(Reward).where(Reward.owner_id == owner_id).order_by(Reward.position, Reward.id))).all())
+    for reward in rewards:
+        image = MILESTONE_IMAGES.get(reward.streak_target)
+        if image and reward.image_url != image:
+            reward.image_url = image
     existing = {reward.streak_target for reward in rewards if reward.streak_target}
     last_position = max((reward.position for reward in rewards), default=-1)
     for step in MILESTONES:
         if step not in existing:
             last_position += 1
-            reward = Reward(name=f'{step} 天连续打卡', owner_id=owner_id, streak_target=step, position=last_position, is_unlocked=False)
+            reward = Reward(name=f'{step} 天连续打卡', owner_id=owner_id, streak_target=step,
+                            image_url=MILESTONE_IMAGES[step], position=last_position, is_unlocked=False)
             session.add(reward)
             rewards.append(reward)
     await session.flush()
